@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Dublin Türk Nüfusu ve Ticari Tahmini Isı Haritası</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css "/>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet.heat JS -->
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        .info-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            max-width: 320px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .info-panel h3 { margin-top: 0; font-size: 16px; margin-bottom: 5px;}
+        .info-panel h4 { margin-top: 15px; font-size: 14px; margin-bottom: 5px; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 3px;}
+        .info-panel p { font-size: 13px; color: #555; line-height: 1.4; margin-bottom: 5px;}
+        .info-panel ul { padding-left: 20px; margin-top: 5px; font-size: 13px; color: #555; margin-bottom: 10px; }
+        .info-panel li { margin-bottom: 4px; }
+
+        /* Mobil Uyumluluk */
+        @media (max-width: 768px) {
+            .info-panel {
+                top: auto;
+                bottom: 20px;
+                right: auto;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 85%;
+                max-width: none;
+                max-height: 40vh; /* Haritada gezinmek için haritanın %60'ı açık bırakılır */
+                padding: 12px;
+            }
+            .info-panel h3 { font-size: 15px; }
+            .info-panel h4 { font-size: 13px; margin-top: 10px; }
+            .info-panel p, .info-panel ul, .info-panel li { font-size: 12px; }
+            
+            /* Mobilde popup yazıları biraz daha küçük olsun */
+            .leaflet-popup-content-wrapper { font-size: 12px; }
+            .leaflet-popup-content { margin: 10px; }
+            
+            /* Mobil için alt uyarı paneli üste taşınır ki ana dashboard ile çakışmasın */
+            .bottom-panel {
+                bottom: auto !important;
+                top: 20px !important;
+            }
+        }
+        
+        .bottom-panel {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+            pointer-events: none;
+        }
+        
+        .bottom-panel > div {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            font-size: 13px;
+            color: #333;
+            pointer-events: auto;
+            border-left: 5px solid #ccc; /* JS'te renk dinamik ekleniyor */
+            text-align: center;
+            min-width: 260px;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="info-panel">
+    <h3>Dublin Isı Haritası</h3>
+    <p>Bu harita rapor üzerinde belirtilen Türk expat, öğrenci demografisi ve ticari "hub" noktalarını göstermektedir. Renk sıcaklığı (kırmızı) ticari ve ziyaret potansiyelinin en yüksek olduğu merkezi ifade eder.</p>
+    
+    <div style="background: #fdf2f2; padding: 10px; border-left: 4px solid #e74c3c; margin: 8px 0; border-radius: 4px;">
+        <strong style="color: #c0392b; font-size: 14px;">Büyük Dublin'deki Türk Nüfusu</strong><br>
+        <span style="font-size: 16px; font-weight: bold; color: #333;">~7.500 - 8.500 Kişi</span><br>
+        <span style="font-size: 11px; color: #666;">(Öğrenci, IT Çalışanları ve Vatandaşlar Dahil)</span>
+    </div>
+
+    <h4>Nüfus Verisi Kaynakları</h4>
+    <ul>
+        <li><strong>CSO (İstatistik Ofisi):</strong> İrlanda ulusal nüfus sayımı, anadili Türkçe olanlar ve doğum yeri Türkiye olanlar istatistikleri.</li>
+        <li><strong>T.C. Dublin Büyükelçiliği:</strong> Konsolosluk verileri ve yerleşik vatandaş tahminleri.</li>
+        <li><strong>Üniversite Verileri:</strong> Trinity College, UCD ve DCU gibi kurumlardaki güncel Türk öğrenci yoğunluğu.</li>
+        <li><strong>Teknoloji Hub'ları (D2/D4):</strong> Google, Meta, Microsoft gibi şirketlerde çalışan beyaz yakalı demografisi.</li>
+        <li><strong>Expat Toplulukları:</strong> Sosyal medya grupları ve "İrlanda'daki Türkler" topluluklarının bölgesel kümelenme hareketleri.</li>
+    </ul>
+    
+    <hr style="margin:15px 0; border:0; border-top:1px solid #ddd;">
+    <h4 style="margin-top:0;">Harita Görünümleri ve Ulaşım Katmanları</h4>
+    <div class="custom-layer-control" style="font-size: 13px; line-height: 1.8; margin-bottom: 10px;">
+        <label><input type="checkbox" id="chk-heat" checked> 👥 Ticaret Hub İnsan Haritası</label><br>
+        <label><input type="checkbox" id="chk-heat-res" checked> 🟣 Türk İkamet (Ev) Haritası</label><br>
+        <label><input type="checkbox" id="chk-hubs" checked> 📍 Bölgeler ve Yaya Trafiği</label><br>
+        <label><input type="checkbox" id="chk-capel" style="margin-top:8px;"> 🚶‍♂️ Capel St Yaya Yolu</label><br>
+        <label><input type="checkbox" id="chk-lgreen"> 🟢 Luas Green Line</label><br>
+        <label><input type="checkbox" id="chk-lred"> 🔴 Luas Red Line</label><br>
+        <label><input type="checkbox" id="chk-b46a"> 🚌 Bus 46A (Ana Hat)</label><br>
+        <label><input type="checkbox" id="chk-b39a"> 🚌 Bus 39A (Batı)</label><br>
+        <label><input type="checkbox" id="chk-b16"> 🚌 Bus 16 (Havalimanı)</label><br>
+        <label><input type="checkbox" id="chk-b15"> 🚌 Bus 15 (Rathmines)</label>
+    </div>
+
+    <p style="font-size: 11px; margin-top: 10px; color: #e74c3c;"><em>Not: Veriler, resmi istatistikler ve sosyal eğilimlerin birleştirilmesiyle tahmini ticari "hub" noktaları olarak yorumlanmıştır.</em></p>
+</div>
+
+<div id="map"></div>
+
+<!-- Yeni Alt Merkez Bilgi Kutusu -->
+<div id="bottom-info-panel" class="bottom-panel">
+    <div id="info-chk-heat-res" style="display:none; border-left-color:indigo;"><b>🟣 Yerleşim/İkamet Bölgeleri (Hane)</b><br>CSO (İrlanda İstatistik Ofisi) ve kayıtlı Expat/INIS verilerine göre Türk ailelerin ve vatandaşların doğrudan ev adreslerinin (barınma) yoğunlaştığı banliyöler.<br><span style="color:#666; font-size:11px;">Örn: Sandyford, Lucan, Blanchardstown, Swords</span></div>
+    <div id="info-chk-capel" style="display:none; border-left-color:#f1c40f;"><b>🚶‍♂️ Capel St Yaya Yolu</b><br>Tüm ulaşım bu yayanın çevresinden teğet geçer.<br><span style="color:#666; font-size:11px;">Günlük Yaya: ~35.000+ kişi</span></div>
+    <div id="info-chk-lgreen" style="display:none; border-left-color:#27ae60;"><b>🟢 Luas Green Line</b><br>Phibsborough ↔ O'Connell St<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~110.000+</span></div>
+    <div id="info-chk-lred" style="display:none; border-left-color:#c0392b;"><b>🔴 Luas Red Line</b><br>Smithfield ↔ Capel Kes. ↔ Abbey St<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~90.000+</span></div>
+    <div id="info-chk-b46a" style="display:none; border-left-color:#2980b9;"><b>🚌 Bus 46A</b><br>Phibsborough ↔ O'Connell Köprüsü<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~15.000+</span></div>
+    <div id="info-chk-b39a" style="display:none; border-left-color:#f39c12;"><b>🚌 Bus 39A</b><br>Stoneybatter ↔ Liffey Sahili ↔ D2<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~12.000+</span></div>
+    <div id="info-chk-b16" style="display:none; border-left-color:#34495e;"><b>🚌 Bus 16</b><br>Dorset St ↔ Capel Kuzey Sınırı<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~9.500+</span></div>
+    <div id="info-chk-b15" style="display:none; border-left-color:#8e44ad;"><b>🚌 Bus 15</b><br>Rathmines ↔ George's St<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~10.000+</span></div>
+</div>
+
+<script>
+    // Haritayı Dublin merkezine ayarla
+    var map = L.map('map').setView([53.344, -6.267], 13);
+    
+    // Açık kaynak harita katmanı
+    var streetMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18,
+    }).addTo(map);
+
+    // 1 - Hedef Pazar / Gezinti Alanları Isı Haritası (Ticari)
+    var heatData = [
+        // North Inner City (Capel St & Parnell St)
+        [53.3475, -6.2683, 1.0], [53.3485, -6.2685, 1.0], [53.3495, -6.2680, 0.9], 
+        [53.3512, -6.2620, 0.9], [53.3520, -6.2600, 0.8], [53.3525, -6.2570, 0.8],
+        // Stoneybatter & Phibsborough
+        [53.3508, -6.2825, 0.6], [53.3490, -6.2800, 0.6], [53.3520, -6.2855, 0.5], 
+        [53.3595, -6.2755, 0.6], [53.3610, -6.2730, 0.5], [53.3580, -6.2760, 0.5],
+        // Southside (Dublin 2, 4, 6)
+        [53.3395, -6.2572, 0.7], [53.3360, -6.2600, 0.6], [53.3330, -6.2550, 0.5], 
+        [53.3280, -6.2305, 0.4], [53.3250, -6.2255, 0.4], [53.3310, -6.2300, 0.3], 
+        [53.3180, -6.2610, 0.5], [53.3150, -6.2650, 0.4], [53.3210, -6.2580, 0.4]  
+    ];
+
+    var heatLayer = L.heatLayer(heatData, {
+        radius: 35, blur: 25, maxZoom: 14,
+        gradient: {0.3: 'blue', 0.5: 'lime', 0.7: 'yellow', 1.0: 'red'}
+    });
+
+    // 2 - Türk İkametgah / Yerleşim Yeri Isı Haritası (Kapsamlı Ev/Daire Nüfusu)
+    var residentialHeatData = [
+        // ŞEHİR MERKEZİ (Öğrenciler, Şehir içi çalışan bekar/genç beyaz yakalılar)
+        // Grand Canal Dock & IFSC (D2/D4) - Yoğun teknoloji çalışanı apartmanları
+        [53.3420, -6.2380, 1.0], [53.3390, -6.2300, 0.9], [53.3440, -6.2350, 0.9], [53.3480, -6.2400, 0.8],
+        [53.3460, -6.2450, 0.7], [53.3350, -6.2250, 0.7], // Ballsbridge / Ringsend geçişi
+        // Smithfield & Stoneybatter (D7) - Genç profesyoneller ve expatlar
+        [53.3490, -6.2790, 0.9], [53.3520, -6.2820, 0.8], [53.3500, -6.2850, 0.7], [53.3470, -6.2810, 0.6],
+        // Phibsborough & Drumcondra (D7/D9) - Yoğun öğrenci ve genç kiralık hane bölgesi
+        [53.3590, -6.2750, 0.9], [53.3630, -6.2730, 0.8], [53.3610, -6.2650, 0.7], [53.3650, -6.2600, 0.6],
+        // Rathmines & Portobello (D6/D8) - Genç çalışan / kaliteli expat hane bölgesi
+        [53.3310, -6.2680, 0.8], [53.3280, -6.2650, 0.9], [53.3250, -6.2600, 0.7], [53.3320, -6.2720, 0.6],
+        // Kilmainham / Rialto (D8)
+        [53.3400, -6.3000, 0.7], [53.3350, -6.2950, 0.6], [53.3380, -6.2900, 0.5],
+
+        // ÇEVRE BANLİYÖLER (Daha uzun dönem vizeli aileler ve ev sahipleri)
+        // Güney Dublin (Teknoloji Expatları / Beyaz Yaka Aileler) - Sandyford, Leopardstown, Dundrum
+        [53.2780, -6.2200, 1.0], [53.2660, -6.2080, 0.9], [53.2570, -6.2160, 0.8], 
+        [53.2870, -6.2410, 0.9], [53.2920, -6.2140, 0.7], [53.3010, -6.1770, 0.6],
+        // Batı Dublin (Geniş Aileler, Türk Esnaflar / Uygun Kiralar) - Blanchardstown(D15), Lucan, Adamstown
+        [53.3880, -6.3770, 1.0], [53.3950, -6.3950, 0.9], [53.3760, -6.3600, 0.8], 
+        [53.3570, -6.4490, 0.9], [53.3450, -6.4300, 0.7], [53.3360, -6.4670, 0.8],
+        // Kuzey Dublin (Havalimanı Çalışanları, Aileler) - Swords, Finglas
+        [53.4590, -6.2180, 0.7], [53.4650, -6.2300, 0.6], [53.3890, -6.3000, 0.5]
+    ];
+
+    var residentialHeatLayer = L.heatLayer(residentialHeatData, {
+        radius: 40, blur: 30, maxZoom: 12,
+        gradient: {0.4: 'mediumpurple', 0.6: 'darkorchid', 0.8: 'purple', 1.0: 'indigo'}
+    });
+
+    // Açıklayıcı İşaretçiler (Markörler Katmanı)
+    var markersLayer = L.layerGroup();
+    var markerOptions = { radius: 7, color: '#e74c3c', fillColor: '#fff', fillOpacity: 0.9, weight: 2 };
+    
+    L.circleMarker([53.348, -6.268], markerOptions).addTo(markersLayer)
+        .bindPopup('<div style="font-size:13px;"><b>North Inner City / Capel St (D1)</b><br><i>Hedef Bölge - Yüksek Ticari Potansiyel</i><hr style="margin:5px 0; border:0; border-top:1px solid #ccc;"><b>Bölgesel Türk Nüfusu:</b> ~2.000+<br><b>🚶 Günlük Yaya Trafiği:</b> ~45.000+ (Çok Yüksek)<br><b>Kira (Depolu Market):</b> Aylık €4.500 - €6.500<br><span style="color:#666; font-size:11px;">(Ort. 100-150m² perakende + depo alanı)</span></div>');
+    
+    L.circleMarker([53.351, -6.282], markerOptions).addTo(markersLayer)
+        .bindPopup('<div style="font-size:13px;"><b>Stoneybatter (D7)</b><br><i>Genç Nüfus / Expat Odak Noktası</i><hr style="margin:5px 0; border:0; border-top:1px solid #ccc;"><b>Bölgesel Türk Nüfusu:</b> ~800 - 1.200<br><b>🚶 Günlük Yaya Trafiği:</b> ~12.000+ (Lokal)<br><b>Kira (Depolu Market):</b> Aylık €3.000 - €4.500<br><span style="color:#666; font-size:11px;">(Depo eklentili yer bulmak fiziken daha zor)</span></div>');
+        
+    L.circleMarker([53.359, -6.275], markerOptions).addTo(markersLayer)
+        .bindPopup('<div style="font-size:13px;"><b>Phibsborough (D7)</b><br><i>Öğrenci ve Genç Çalışan Mahallesi</i><hr style="margin:5px 0; border:0; border-top:1px solid #ccc;"><b>Bölgesel Türk Nüfusu:</b> ~1.000 - 1.500<br><b>🚶 Günlük Yaya Trafiği:</b> ~15.000+ (Öğrenci/Aktarma)<br><b>Kira (Depolu Market):</b> Aylık €3.500 - €5.000<br><span style="color:#666; font-size:11px;">(Uygun fiyatlı alanlar nadiren boşa çıkar)</span></div>');
+        
+    L.circleMarker([53.339, -6.257], markerOptions).addTo(markersLayer)
+        .bindPopup('<div style="font-size:13px;"><b>Dublin 2 (Southside Merkez)</b><br><i>Beyaz Yakalı Teknoloji Çalışanları</i><hr style="margin:5px 0; border:0; border-top:1px solid #ccc;"><b>Bölgesel Türk Nüfusu:</b> ~1.500+<br><b>🚶 Günlük Yaya Trafiği:</b> ~80.000+ (İş ve Alışveriş Ağır)<br><b>Kira (Depolu Market):</b> Aylık €8.000 - €15.000+<br><span style="color:#666; font-size:11px;">(Çok pahalı ve lüks konsept zorunluluğu)</span></div>');
+        
+    L.circleMarker([53.318, -6.261], markerOptions).addTo(markersLayer)
+        .bindPopup('<div style="font-size:13px;"><b>Dublin 6 / Rathmines</b><br><i>Yüksek Alım Gücüne Sahip Yerleşimler</i><hr style="margin:5px 0; border:0; border-top:1px solid #ccc;"><b>Bölgesel Türk Nüfusu:</b> ~600 - 900+<br><b>🚶 Günlük Yaya Trafiği:</b> ~25.000+ (Kaliteli Tüketici)<br><b>Kira (Depolu Market):</b> Aylık €5.000 - €8.000<br><span style="color:#666; font-size:11px;">(Kaliteli ürün/şarküteri arayan kitle)</span></div>');
+
+    // Gelişmiş Toplu Taşıma Katmanları Çözümlemesi
+    var layerLuasGreen = L.layerGroup();
+    var layerLuasRed = L.layerGroup();
+    var layerBus46A = L.layerGroup();
+    var layerBus39A = L.layerGroup();
+    var layerBus15 = L.layerGroup();
+    var layerBus16 = L.layerGroup();
+    var layerCapelSt = L.layerGroup();
+
+    // Luas Green Line
+    var luasGreenCoords = [
+        [53.3592, -6.2755], [53.3543, -6.2730], [53.3516, -6.2662], 
+        [53.3523, -6.2618], [53.3504, -6.2600], [53.3481, -6.2591], [53.3458, -6.2590], [53.3400, -6.2590]
+    ];
+    L.polyline(luasGreenCoords, {color: '#27ae60', weight: 6, opacity: 1.0}).addTo(layerLuasGreen)
+      .bindPopup('<div style="font-size:13px;"><b>🟢 Luas Green Line (Tramvay)</b><br>Phibsborough ↔ Parnell ↔ O\'Connell St<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~110.000+ yolcu</div>');
+    
+    // Luas Red Line
+    var luasRedCoords = [
+        [53.3475, -6.2780], [53.3464, -6.2731], [53.3472, -6.2681], 
+        [53.3475, -6.2658], [53.3480, -6.2596], [53.3490, -6.2500] 
+    ];
+    L.polyline(luasRedCoords, {color: '#c0392b', weight: 6, opacity: 1.0}).addTo(layerLuasRed)
+      .bindPopup('<div style="font-size:13px;"><b>🔴 Luas Red Line (Tramvay)</b><br>Smithfield ↔ Mary\'s Abbey (Capel St Kesişimi) ↔ Abbey St<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~90.000+ yolcu</div>');
+    
+    // Bus 46A (OConnell St ve Phibsborough Road boyunca tam kavislere uyumlu)
+    var bus46aCoords = [
+        [53.3592, -6.2755], [53.3565, -6.2740], [53.3533, -6.2640], 
+        [53.3520, -6.2618], [53.3504, -6.2600], [53.3481, -6.2591], // O'Connell köprüsü öncesi
+        [53.3465, -6.2588], [53.3460, -6.2575], [53.3390, -6.2530]  // D'Olier / Dawson üzerinden Güney yönü
+    ];
+    // Artık kesiksiz (düz çizgi) ve çok daha belirgin (weight 6, opacity 1)
+    L.polyline(bus46aCoords, {color: '#2980b9', weight: 6, opacity: 1.0}).addTo(layerBus46A)
+      .bindPopup('<div style="font-size:13px;"><b>🚌 Bus 46A</b><br>Phibsborough ↔ Parnell Sq ↔ O\'Connell St Köprüsü<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~15.000+ yolcu</div>');
+
+    // Bus 39A (Liffey nehrindeki Quays sahilyolu kıvrımlarına tam oturtuldu)
+    var bus39aCoords = [
+        [53.3540, -6.2870], [53.3530, -6.2870], [53.3500, -6.2820], [53.3470, -6.2800], 
+        [53.3466, -6.2790], [53.3464, -6.2760], [53.3460, -6.2730], [53.3458, -6.2710], 
+        [53.3459, -6.2680], [53.3468, -6.2630], [53.3470, -6.2600], [53.3465, -6.2588] // Nehir boyu kıvrımı
+    ];
+    L.polyline(bus39aCoords, {color: '#f39c12', weight: 6, opacity: 1.0}).addTo(layerBus39A)
+      .bindPopup('<div style="font-size:13px;"><b>🚌 Bus 39A</b><br>Stoneybatter ↔ Liffey Sahili (Ormond / Capel Ucu) ↔ D2<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~12.000+ yolcu</div>');
+
+    // Bus 15 (Güney Dublin / George's St tam rotası)
+    var bus15Coords = [
+        [53.3210, -6.2650], [53.3250, -6.2650], [53.3280, -6.2645], 
+        [53.3300, -6.2650], [53.3330, -6.2655], [53.3350, -6.2650], 
+        [53.3380, -6.2645], [53.3410, -6.2640], [53.3435, -6.2640], [53.3440, -6.2600] // Dame St'e dönüş
+    ];
+    L.polyline(bus15Coords, {color: '#8e44ad', weight: 6, opacity: 1.0}).addTo(layerBus15)
+      .bindPopup('<div style="font-size:13px;"><b>🚌 Bus 15 Serisi</b><br>Rathmines ↔ Camden St ↔ George\'s St ↔ Şehir Merkezi<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~10.000+ yolcu</div>');
+
+    // Bus 16 (Dorset -> Bolton -> Capel Kuzey Giriş (Parnell))
+    var bus16Coords = [
+        [53.3580, -6.2660], [53.3560, -6.2670], [53.3540, -6.2710], 
+        [53.3525, -6.2695], [53.3512, -6.2680], // Tam Capel St kuzey kesişimine kavislendi
+        [53.3523, -6.2618], [53.3533, -6.2640]
+    ];
+    L.polyline(bus16Coords, {color: '#34495e', weight: 6, opacity: 1.0}).addTo(layerBus16)
+      .bindPopup('<div style="font-size:13px;"><b>🚌 Bus 16 (Havalimanı)</b><br>Dorset St ↔ Bolton St ↔ Capel St kuzey sınırından geçer.<br><hr style="margin:5px 0;"><b>Günlük Kullanıcı:</b> ~9.500+ yolcu</div>');
+
+    // Capel Street Yaya yolu (Dikkat çekmesi için farklı bırakıldı)
+    var capelStCoords = [
+        [53.3512, -6.2680], [53.3472, -6.2681], [53.3460, -6.2683]
+    ];
+    L.polyline(capelStCoords, {color: '#f1c40f', weight: 8, opacity: 0.9, dashArray: '10, 10'}).addTo(layerCapelSt)
+      .bindPopup('<div style="font-size:13px;"><b>🚶‍♂️ Capel St (Yaya Yolu)</b><br>Araç trafiğine kapalıdır, tüm toplu taşıma araçları teğet geçer veya ikiye böler.<br><hr style="margin:5px 0;"><b>Günlük Yaya:</b> ~35.000+ kişi</div>');
+
+    // Başlangıçta aktif olan katmanlar
+    heatLayer.addTo(map);
+    residentialHeatLayer.addTo(map);
+    markersLayer.addTo(map);
+
+    // Sağ üstteki açılır/kapanır kontrol paneli iptal edildi, Dashboard içindeki özel menüye bağlandı.
+    const toggleLayer = (id, layer) => {
+        document.getElementById(id).addEventListener('change', function(e) {
+            const infoBox = document.getElementById('info-' + id);
+            
+            if (e.target.checked) {
+                map.addLayer(layer);
+                if(infoBox) infoBox.style.display = 'block';
+            } else {
+                map.removeLayer(layer);
+                if(infoBox) infoBox.style.display = 'none';
+            }
+        });
+    };
+
+    // Bağlantıları kur
+    toggleLayer('chk-heat', heatLayer);
+    toggleLayer('chk-heat-res', residentialHeatLayer);
+    toggleLayer('chk-hubs', markersLayer);
+    toggleLayer('chk-capel', layerCapelSt);
+    toggleLayer('chk-lgreen', layerLuasGreen);
+    toggleLayer('chk-lred', layerLuasRed);
+    toggleLayer('chk-b46a', layerBus46A);
+    toggleLayer('chk-b39a', layerBus39A);
+    toggleLayer('chk-b16', layerBus16);
+    toggleLayer('chk-b15', layerBus15);
+</script>
+</body>
+</html>
