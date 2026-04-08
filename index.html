@@ -94,6 +94,10 @@
     <h3>Dublin Isı Haritası</h3>
     <p>Bu harita rapor üzerinde belirtilen Türk expat, öğrenci demografisi ve ticari "hub" noktalarını göstermektedir. Renk sıcaklığı (kırmızı) ticari ve ziyaret potansiyelinin en yüksek olduğu merkezi ifade eder.</p>
     
+    <div style="background: #e8f4f8; padding: 10px; border-radius: 4px; border-left: 4px solid #3498db; margin-bottom: 10px; font-size: 12px;">
+        <strong>💡 Kullanım İpucu:</strong> Haritayı fare ile kaydırıp yakınlaştırabilir; detayları, kapasiteleri ve otobüs rotalarını görmek için haritadaki <b>☪ (Cami)</b> ve <b>🔴 (Ticari Merkez)</b> sembollerinin üzerine tıklayabilirsiniz! Sağdaki menüden de görmek istemediğiniz katmanları kapatabilirsiniz.
+    </div>
+    
     <div style="background: #fdf2f2; padding: 10px; border-left: 4px solid #e74c3c; margin: 8px 0; border-radius: 4px;">
         <strong style="color: #c0392b; font-size: 14px;">Büyük Dublin'deki Türk Nüfusu</strong><br>
         <span style="font-size: 16px; font-weight: bold; color: #333;">~7.500 - 8.500 Kişi</span><br>
@@ -104,16 +108,28 @@
     <ul>
         <li><strong>CSO (İstatistik Ofisi):</strong> İrlanda ulusal nüfus sayımı, anadili Türkçe olanlar ve doğum yeri Türkiye olanlar istatistikleri.</li>
         <li><strong>T.C. Dublin Büyükelçiliği:</strong> Konsolosluk verileri ve yerleşik vatandaş tahminleri.</li>
-        <li><strong>Üniversite Verileri:</strong> Trinity College, UCD ve DCU gibi kurumlardaki güncel Türk öğrenci yoğunluğu.</li>
-        <li><strong>Teknoloji Hub'ları (D2/D4):</strong> Google, Meta, Microsoft gibi şirketlerde çalışan beyaz yakalı demografisi.</li>
-        <li><strong>Expat Toplulukları:</strong> Sosyal medya grupları ve "İrlanda'daki Türkler" topluluklarının bölgesel kümelenme hareketleri.</li>
+        <li><strong>Üniversite Verileri:</strong> Dublin'deki güncel Türk öğrenci yoğunluğu.</li>
+        <li><strong>CSO, Census 2022 (Din - İslam):</strong> Dublin'deki Müslüman nüfus demografisi kaynakları.</li>
+        <li><strong>İrlanda İslam Konseyi & ICCI:</strong> Camilerin güncel lokasyon ve ulaşım bilgileri.</li>
     </ul>
     
+    <hr style="margin:15px 0; border:0; border-top:1px solid #ddd;">
+    <h4 style="margin-top:0;">Ayla Market Müşteri Araştırması</h4>
+    <p style="font-size: 12px; margin-bottom: 5px;"><b>Ayla Turkish Foods (Capel St) Demografisi:</b></p>
+    <ul style="font-size: 11px;">
+        <li>%35-40 <b>Türkler:</b> Gurbetçiler, dil okulu öğrencileri ve teknoloji çalışanları.</li>
+        <li>%25-30 <b>MENA (Orta Doğu & K. Afrika):</b> Helal et ve baharat arayan Arap, İranlı ve Faslı Müşteriler.</li>
+        <li>%15-20 <b>Balkan D. Avrupa:</b> Kültürüne yakın ürün alan Rumenler ve Boşnaklar.</li>
+        <li>%10-15 <b>İrlandalı/Lokal:</b> Baklava, taze zeytin gibi Akdeniz mutfağına ilgi duyanlar.</li>
+    </ul>
+
     <hr style="margin:15px 0; border:0; border-top:1px solid #ddd;">
     <h4 style="margin-top:0;">Harita Görünümleri ve Ulaşım Katmanları</h4>
     <div class="custom-layer-control" style="font-size: 13px; line-height: 1.8; margin-bottom: 10px;">
         <label><input type="checkbox" id="chk-heat" checked> 👥 Ticaret Hub İnsan Haritası</label><br>
         <label><input type="checkbox" id="chk-heat-res" checked> 🟣 Türk İkamet (Ev) Haritası</label><br>
+        <label><input type="checkbox" id="chk-muslim-heat"> 🕌 Müslüman İkamet Haritası <i>(Yeni)</i></label><br>
+        <label><input type="checkbox" id="chk-mosques"> 🕌 Camiler & Ulaşımları <i>(Yeni)</i></label><br>
         <label><input type="checkbox" id="chk-hubs" checked> 📍 Bölgeler ve Yaya Trafiği</label><br>
         <label><input type="checkbox" id="chk-capel" style="margin-top:8px;"> 🚶‍♂️ Capel St Yaya Yolu</label><br>
         <label><input type="checkbox" id="chk-lgreen"> 🟢 Luas Green Line</label><br>
@@ -139,15 +155,18 @@
     <div id="info-chk-b39a" style="display:none; border-left-color:#f39c12;"><b>🚌 Bus 39A</b><br>Stoneybatter ↔ Liffey Sahili ↔ D2<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~12.000+</span></div>
     <div id="info-chk-b16" style="display:none; border-left-color:#34495e;"><b>🚌 Bus 16</b><br>Dorset St ↔ Capel Kuzey Sınırı<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~9.500+</span></div>
     <div id="info-chk-b15" style="display:none; border-left-color:#8e44ad;"><b>🚌 Bus 15</b><br>Rathmines ↔ George's St<br><span style="color:#666; font-size:11px;">Günlük Kullanıcı: ~10.000+</span></div>
+    <div id="info-chk-muslim-heat" style="display:none; border-left-color:#3498db;"><b>🕌 Müslüman İkamet Haritası</b><br>CSO Census 2022 din istatistiklerine göre İslam nüfusunun ağırlıklı yerleştiği Blanchardstown, Lucan, D8 ve Clonskeagh gibi banliyö alanları.</div>
+    <div id="info-chk-mosques" style="display:none; border-left-color:#2ecc71;"><b>🕌 Camiler ve Ulaşımları</b><br>Toplulukların ibadet ve sosyalleşme amacıyla toplandığı en büyük İslam Kültür Merkezleri ve Camilere giden spesifik otobüs/luas hatları.</div>
 </div>
 
 <script>
     // Haritayı Dublin merkezine ayarla
     var map = L.map('map').setView([53.344, -6.267], 13);
     
-    // Açık kaynak harita katmanı
-    var streetMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
+    // Açık kaynak harita katmanı (Referer hatasını çözmek için CartoDB Voyager kullanılmıştır)
+    var streetMap = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
         maxZoom: 18,
     }).addTo(map);
 
@@ -289,6 +308,47 @@
     L.polyline(capelStCoords, {color: '#f1c40f', weight: 8, opacity: 0.9, dashArray: '10, 10'}).addTo(layerCapelSt)
       .bindPopup('<div style="font-size:13px;"><b>🚶‍♂️ Capel St (Yaya Yolu)</b><br>Araç trafiğine kapalıdır, tüm toplu taşıma araçları teğet geçer veya ikiye böler.<br><hr style="margin:5px 0;"><b>Günlük Yaya:</b> ~35.000+ kişi</div>');
 
+    // 3 - Müslüman Nüfus İkamet Isı Haritası (CSO Verileri)
+    var muslimHeatData = [
+        // South Circular Road (D8)
+        [53.3315, -6.2818, 0.9], [53.332, -6.280, 0.8], [53.330, -6.285, 0.8], [53.328, -6.289, 0.7],
+        // Clonskeagh & Roebuck (D14)
+        [53.308, -6.234, 0.9], [53.310, -6.230, 0.8], [53.305, -6.238, 0.7], [53.298, -6.220, 0.6],
+        // Blanchardstown & Ongar (D15)
+        [53.388, -6.388, 0.9], [53.385, -6.390, 0.8], [53.390, -6.380, 0.7], [53.395, -6.370, 0.7], [53.396, -6.438, 0.8],
+        // Lucan & Clondalkin
+        [53.355, -6.446, 0.8], [53.350, -6.450, 0.7], [53.325, -6.395, 0.8], [53.320, -6.400, 0.6],
+        // Tallaght
+        [53.287, -6.373, 0.7], [53.285, -6.380, 0.6], [53.290, -6.365, 0.6]
+    ];
+    var muslimHeatLayer = L.heatLayer(muslimHeatData, {
+        radius: 40, blur: 25, maxZoom: 12,
+        gradient: {0.4: '#3498db', 0.6: '#2980b9', 0.8: '#00a8ff', 1.0: '#0097e6'}
+    });
+
+    // 4 - Camiler ve Ulaşım İşaretçileri
+    var layerMosques = L.layerGroup();
+    var mosqueIconHTML = "<div style='background-color:#2ecc71; width:20px; height:20px; border-radius:50%; border:2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5); display:flex; justify-content:center; align-items:center; color:white; font-size:12px; font-weight:bold;'>☪</div>";
+    var mosqueIcon = L.divIcon({ className: 'custom-div-icon', html: mosqueIconHTML, iconSize: [24, 24], iconAnchor: [12, 12] });
+
+    L.marker([53.3315, -6.2818], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Dublin Mosque (IFI)</b><br>South Circular Road, D8<hr style="margin:5px 0;"><b>Otobüsler:</b> 9, 16, 68, 122<br><b>👥 Günlük Ziyaretçi:</b> ~300+ (Cuma Nüfuzu: ~1.500)<br><i>Geleneksel ve köklü merkez. Etrafındaki İslami marketler yaygındır.</i></div>');
+        
+    L.marker([53.3080, -6.2338], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Islamic Cultural Centre of Ireland (ICCI)</b><br>Clonskeagh, D14<hr style="margin:5px 0;"><b>Otobüsler:</b> 11, 17<br><b>👥 Günlük Ziyaretçi:</b> ~500+ (Cuma Nüfuzu: ~2.000)<br><i>Öğrenci topluluklarının buluşma noktası. Sosyal alanı geniştir.</i></div>');
+        
+    L.marker([53.3522, -6.2570], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Anwar-E-Madina Mosque</b><br>Talbot St (Şehir Merkezi)<hr style="margin:5px 0;"><b>Ulaşım:</b> Luas Red Line, Otobüs: 27, 15, 130<br><b>👥 Günlük Ziyaretçi:</b> ~250+ (Cuma Nüfuzu: ~800)<br><i>Tam şehir merkezi konumu ile yüksek sirkülasyona sahiptir.</i></div>');
+        
+    L.marker([53.3887, -6.3877], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Al-Mustafa Islamic Centre</b><br>Blanchardstown, D15<hr style="margin:5px 0;"><b>Otobüsler:</b> 38, 38A, 39, 39A<br><b>👥 Günlük Ziyaretçi:</b> ~150+ (Cuma Nüfuzu: ~600)<br><i>Geniş aile kitlesi barındıran kuzeybatı banliyösü hubıdır.</i></div>');
+        
+    L.marker([53.3556, -6.4468], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Lucan Islamic Centre</b><br>Lucan Community Centre Çevresi<hr style="margin:5px 0;"><b>Otobüsler:</b> L52, C1, C2, C3, C4<br><b>👥 Günlük Ziyaretçi:</b> ~100+ (Cuma Nüfuzu: ~400)<br><i>Batıya doğru yeni büyüyen müslüman expat nüfusuna hizmet eder.</i></div>');
+        
+    L.marker([53.2878, -6.3730], {icon: mosqueIcon}).addTo(layerMosques)
+        .bindPopup('<div style="font-size:13px;"><b>Muslim Association of Ireland Mosque</b><br>Tallaght<hr style="margin:5px 0;"><b>Otobüsler:</b> 65, 77A, 27, Luas Red Line<br><b>👥 Günlük Ziyaretçi:</b> ~150+ (Cuma Nüfuzu: ~500)<br><i>Batı ve güney yerleşimlerindeki kitle trafiğini çeker.</i></div>');
+
     // Başlangıçta aktif olan katmanlar
     heatLayer.addTo(map);
     residentialHeatLayer.addTo(map);
@@ -312,6 +372,8 @@
     // Bağlantıları kur
     toggleLayer('chk-heat', heatLayer);
     toggleLayer('chk-heat-res', residentialHeatLayer);
+    toggleLayer('chk-muslim-heat', muslimHeatLayer);
+    toggleLayer('chk-mosques', layerMosques);
     toggleLayer('chk-hubs', markersLayer);
     toggleLayer('chk-capel', layerCapelSt);
     toggleLayer('chk-lgreen', layerLuasGreen);
